@@ -243,39 +243,42 @@ def install_skill(skill_name: str, target: str, force: bool):
     is_flag=True,
     help="Show detailed diagnostic information",
 )
-def doctor(verbose: bool):
+@click.option(
+    "--json",
+    "json_output",
+    is_flag=True,
+    help="Output diagnostic report as machine-readable JSON",
+)
+@click.option(
+    "--category",
+    type=click.Choice(
+        ["installation", "environment", "integration", "mcp"],
+        case_sensitive=False,
+    ),
+    default=None,
+    help="Run checks only for a specific diagnostic category",
+)
+def doctor(verbose: bool, json_output: bool, category: str | None):
     """
     Check SuperClaude installation health
 
     Verifies:
-        - pytest plugin loaded correctly
-        - Skills installed (if any)
-        - Configuration files present
+        - Python, package installation, and pytest plugin
+        - Environment tools and permissions
+        - Claude Code commands, agents, skills, and manifests
+        - MCP configurations, binaries, and API key presence
     """
-    from .doctor import run_doctor
+    from .diagnostics.reporter import render_json, render_terminal
+    from .doctor import run_doctor_report
 
-    click.echo("🔍 SuperClaude Doctor\n")
+    report = run_doctor_report(verbose=verbose, category=category)
 
-    results = run_doctor(verbose=verbose)
-
-    # Display results
-    for check in results["checks"]:
-        status_symbol = "✅" if check["passed"] else "❌"
-        click.echo(f"{status_symbol} {check['name']}")
-
-        if verbose and check.get("details"):
-            for detail in check["details"]:
-                click.echo(f"    {detail}")
-
-    # Summary
-    click.echo()
-    total = len(results["checks"])
-    passed = sum(1 for check in results["checks"] if check["passed"])
-
-    if passed == total:
-        click.echo("✅ SuperClaude is healthy")
+    if json_output:
+        click.echo(render_json(report))
     else:
-        click.echo(f"⚠️  {total - passed}/{total} checks failed")
+        click.echo(render_terminal(report, verbose=verbose))
+
+    if not report.overall_passed:
         sys.exit(1)
 
 
