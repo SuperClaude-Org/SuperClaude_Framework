@@ -4,6 +4,10 @@ Unit tests for ReflexionPattern
 Tests error learning and prevention functionality.
 """
 
+import os
+import subprocess
+import sys
+
 import pytest
 
 from superclaude.pm_agent.reflexion import ReflexionPattern
@@ -33,6 +37,28 @@ class TestReflexionPattern:
 
         # Should not raise an exception
         reflexion.record_error(error_info)
+
+    def test_mistake_doc_is_utf8_whatever_the_locale_encoding(self, tmp_path):
+        """The document's emoji headings cannot be encoded by a legacy locale"""
+        code = (
+            "import sys; from pathlib import Path; "
+            "from superclaude.pm_agent.reflexion import ReflexionPattern; "
+            "ReflexionPattern(Path(sys.argv[1])).record_error("
+            "{'test_name': 'test_x', 'error_message': chr(0xAC00), 'solution': 's'})"
+        )
+        env = {
+            **os.environ,
+            "LC_ALL": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        }
+        subprocess.run(
+            [sys.executable, "-c", code, str(tmp_path / "memory")], env=env, check=True
+        )
+
+        (doc,) = (tmp_path / "mistakes").glob("test_x-*.md")
+        text = doc.read_text(encoding="utf-8")
+        assert "What Happened" in text and chr(0xAC00) in text
 
     def test_record_error_with_solution(self):
         """Test recording an error with a solution"""
