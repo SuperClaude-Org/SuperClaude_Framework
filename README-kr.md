@@ -36,6 +36,9 @@
   <a href="README-kr.md">
     <img src="https://img.shields.io/badge/🇰🇷_한국어-orange" alt="한국어">
   </a>
+  <a href="README-tr.md">
+    <img src="https://img.shields.io/badge/🇹🇷_Türkçe-red" alt="Türkçe">
+  </a>
 </p>
 
 <p align="center">
