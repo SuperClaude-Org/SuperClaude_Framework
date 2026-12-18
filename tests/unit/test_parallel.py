@@ -288,3 +288,19 @@ class TestConvenienceFunctions:
         )
 
         assert results == ["A.PY", "B.PY", "C.PY"]
+
+
+def test_parallel_executor_validates_workers_and_duplicate_ids():
+    """Invalid max_workers and duplicate task ids should raise ValueError"""
+    with pytest.raises(ValueError, match="max_workers"):
+        ParallelExecutor(max_workers=0)
+    with pytest.raises(ValueError, match="max_workers"):
+        ParallelExecutor(max_workers=True)
+
+    executor = ParallelExecutor()
+    dup_tasks = [
+        Task(id="dup", description="First", execute=lambda: 1, depends_on=[]),
+        Task(id="dup", description="Second", execute=lambda: 2, depends_on=[]),
+    ]
+    with pytest.raises(ValueError, match="Duplicate task id"):
+        executor.plan(dup_tasks)

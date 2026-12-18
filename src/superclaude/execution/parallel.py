@@ -98,6 +98,8 @@ class ParallelExecutor:
     """
 
     def __init__(self, max_workers: int = 10):
+        if isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1:
+            raise ValueError(f"max_workers must be >= 1, got {max_workers!r}")
         self.max_workers = max_workers
 
     def plan(self, tasks: List[Task]) -> ExecutionPlan:
@@ -109,6 +111,12 @@ class ParallelExecutor:
 
         print(f"⚡ Parallel Executor: Planning {len(tasks)} tasks")
         print("=" * 60)
+
+        seen_ids: Set[str] = set()
+        for task in tasks:
+            if task.id in seen_ids:
+                raise ValueError(f"Duplicate task id detected: {task.id}")
+            seen_ids.add(task.id)
 
         # Find parallel groups using topological sort
         groups = []
