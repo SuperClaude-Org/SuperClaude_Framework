@@ -354,7 +354,7 @@ class ReflexionPattern:
 {error_info.get("lesson", "Not documented")}
 """
 
-        filepath.write_text(content)
+        filepath.write_text(content, encoding="utf-8")
 
     def get_statistics(self) -> Dict[str, Any]:
         """
