@@ -127,3 +127,21 @@ def test_token_budget_no_marker(token_budget):
     """
     assert token_budget.limit == 1000
     assert token_budget.complexity == "medium"
+
+
+def test_token_budget_allocate_bounds_and_validation():
+    """Test allocate/use tracking and rejection of negative or boolean amounts"""
+    manager = TokenBudgetManager(complexity="simple")
+    assert manager.allocate(150) is True
+    assert manager.remaining == 50
+    assert manager.use(60) is False
+    assert manager.remaining_tokens() == 50
+
+    with pytest.raises(ValueError, match="non-negative integer"):
+        manager.allocate(-10)
+    with pytest.raises(ValueError, match="non-negative integer"):
+        manager.allocate(True)
+
+    manager.reset()
+    assert manager.used == 0
+    assert manager.remaining == 200
