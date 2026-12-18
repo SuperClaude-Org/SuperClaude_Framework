@@ -234,3 +234,22 @@ def test_self_check_marker_integration(self_check_protocol, sample_implementatio
 
     assert passed is True, f"Sample implementation should pass validation: {issues}"
     assert len(issues) == 0, "No issues should be detected in sample implementation"
+
+
+def test_self_check_handles_none_fields_safely():
+    """Explicit None values in implementation dict should fail cleanly without AttributeError/TypeError"""
+    protocol = SelfCheckProtocol()
+    passed, issues = protocol.validate(
+        {
+            "tests_passed": True,
+            "test_output": None,
+            "requirements": None,
+            "requirements_met": None,
+            "assumptions": None,
+            "assumptions_verified": None,
+            "evidence": None,
+            "description": None,
+        }
+    )
+    assert passed is False
+    assert len(issues) >= 2

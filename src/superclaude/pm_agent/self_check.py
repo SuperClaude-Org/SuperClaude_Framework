@@ -118,8 +118,8 @@ class SelfCheckProtocol:
             return False
 
         # Require actual test output (anti-hallucination)
-        test_output = impl.get("test_output", "")
-        if not test_output:
+        test_output = impl.get("test_output") or ""
+        if not isinstance(test_output, str) or not test_output:
             return False
 
         # Check for passing indicators in output
@@ -133,8 +133,8 @@ class SelfCheckProtocol:
         Returns:
             List of unmet requirements (empty if all met)
         """
-        requirements = impl.get("requirements", [])
-        requirements_met = set(impl.get("requirements_met", []))
+        requirements = impl.get("requirements") or []
+        requirements_met = set(impl.get("requirements_met") or [])
 
         unmet = []
         for req in requirements:
@@ -150,8 +150,8 @@ class SelfCheckProtocol:
         Returns:
             List of unverified assumptions (empty if all verified)
         """
-        assumptions = impl.get("assumptions", [])
-        assumptions_verified = set(impl.get("assumptions_verified", []))
+        assumptions = impl.get("assumptions") or []
+        assumptions_verified = set(impl.get("assumptions_verified") or [])
 
         unverified = []
         for assumption in assumptions:
@@ -167,7 +167,7 @@ class SelfCheckProtocol:
         Returns:
             List of missing evidence types (empty if all present)
         """
-        evidence = impl.get("evidence", {})
+        evidence = impl.get("evidence") or {}
         missing = []
 
         # Evidence requirement 1: Test Results
@@ -221,7 +221,7 @@ class SelfCheckProtocol:
             detected.append("Ignored errors/warnings")
 
         # Red Flag 7: Uncertainty language
-        description = impl.get("description", "").lower()
+        description = (impl.get("description") or "").lower()
         uncertainty_words = ["probably", "maybe", "should work", "might work"]
         if any(word in description for word in uncertainty_words):
             detected.append(f"Uncertainty language detected: {description}")
