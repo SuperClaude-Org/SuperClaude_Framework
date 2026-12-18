@@ -181,3 +181,24 @@ def test_reflexion_with_real_exception():
 
     # Test should complete successfully
     assert True
+
+
+def test_reflexion_sanitizes_test_name_for_mistake_doc_path(tmp_path):
+    """Test node IDs with slashes or colons do not fail or escape mistakes_dir"""
+    memory_dir = tmp_path / "docs" / "memory"
+    reflexion = ReflexionPattern(memory_dir=memory_dir)
+
+    reflexion.record_error(
+        {
+            "test_name": "../../tests/unit/test_sample.py::TestSuite::test_case",
+            "error_type": "AssertionError",
+            "error_message": "boom",
+            "solution": "Sanitize test_name before writing mistake doc ✅",
+        }
+    )
+
+    docs = list(reflexion.mistakes_dir.glob("*.md"))
+    assert len(docs) == 1
+    assert docs[0].parent == reflexion.mistakes_dir
+    assert "TestSuite" in docs[0].name
+    assert "::" not in docs[0].name
