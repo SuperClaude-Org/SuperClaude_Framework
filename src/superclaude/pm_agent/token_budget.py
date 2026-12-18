@@ -50,11 +50,16 @@ class TokenBudgetManager:
         Allocate tokens from budget
 
         Args:
-            amount: Number of tokens to allocate
+            amount: Non-negative number of tokens to allocate
 
         Returns:
             bool: True if allocation successful, False if budget exceeded
+
+        Raises:
+            ValueError: If amount is a boolean or negative
         """
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+            raise ValueError(f"amount must be a non-negative integer, got {amount!r}")
         if self.used + amount <= self.limit:
             self.used += amount
             return True
