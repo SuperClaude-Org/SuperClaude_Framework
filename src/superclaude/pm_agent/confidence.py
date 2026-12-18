@@ -118,8 +118,8 @@ class ConfidenceChecker:
         if not test_file:
             return False
 
-        project_root = Path(test_file).parent
-        while project_root.parent != project_root:
+        project_root = Path(test_file).resolve().parent
+        while True:
             # Check for documentation files
             if (project_root / "README.md").exists():
                 return True
@@ -127,6 +127,8 @@ class ConfidenceChecker:
                 return True
             if (project_root / "docs").exists():
                 return True
+            if project_root.parent == project_root:
+                break
             project_root = project_root.parent
 
         return False
@@ -270,12 +272,13 @@ class ConfidenceChecker:
         if not test_file:
             return None
 
-        current = Path(test_file).parent
-        while current.parent != current:
+        current = Path(test_file).resolve().parent
+        while True:
             if (current / "pyproject.toml").exists() or (current / ".git").exists():
                 return current
+            if current.parent == current:
+                return None
             current = current.parent
-        return None
 
     def _search_codebase(self, project_root: Path, target_name: str) -> List[Path]:
         """
