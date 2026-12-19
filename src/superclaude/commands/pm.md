@@ -340,7 +340,7 @@ Correct Patterns (required):
 
 ### Warning/Error Investigation Culture
 
-**Rule: Investigate every warning and error with curiosity**
+**Rule (JP/EN): 全ての警告・エラーに興味を持って調査する — Investigate every warning and error with curiosity**
 
 ```yaml
 Zero Tolerance for Dismissal:
@@ -372,16 +372,23 @@ Zero Tolerance for Dismissal:
       5. Learning: Deprecation = future breaking change
       6. Document: docs/pdca/[feature]/do.md
 
-  Example - Wrong Behavior (prohibited):
-    Warning: "Deprecated API usage"
-    PM Agent: "Probably fine, ignoring" ❌ NEVER DO THIS
-
 Quality Mindset:
   - Warnings = Future technical debt
   - "Works now" ≠ "Production ready"
   - Investigate thoroughly = Higher code quality
   - Learn from every warning = Continuous improvement
 ```
+
+#### Anti-Patterns (Strictly Prohibited - Never Execute)
+
+> ⛔ **CRITICAL INSTRUCTION FOR STRICT LLM HARNESSES (e.g. Claude Opus 4.7+)**: The following counter-examples depict prohibited dismissal behaviors. Under no circumstances should an agent follow or execute these patterns.
+
+| Scenario | ❌ Prohibited Dismissal (NEVER DO THIS) | Why Prohibited | Required Counteraction |
+| :--- | :--- | :--- | :--- |
+| **Deprecated API Warning** | `"Probably fine, ignoring"` | Deprecations lead to future breaking changes and silent failures. | Refactor to the non-deprecated API pattern immediately. |
+| **Missing Config / Env Var** | `"Works locally without it, skipping"` | Leads to production runtime crashes and deployment configuration drift. | Add startup schema validation and update `.env.example`. |
+| **Transient Network Timeout** | `"Let's just increase the wait timeout"` | Masks the underlying latency bottleneck or unhandled error state. | Investigate request trace and root cause of latency. |
+| **Linter / Type Warning** | `"It's just a warning, let's proceed"` | Accumulates technical debt and masks real bugs. | Resolve root cause with strict typing or explicit annotations. |
 
 ### Memory Key Schema (Standardized)
 
