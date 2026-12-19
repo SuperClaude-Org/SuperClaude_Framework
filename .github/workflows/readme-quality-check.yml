@@ -52,7 +52,7 @@ jobs:
         
         class READMEQualityChecker:
             def __init__(self):
-                self.readme_files = ['README.md', 'README-zh.md', 'README-ja.md', 'README-kr.md']
+                self.readme_files = ['README.md', 'README-zh.md', 'README-ja.md', 'README-kr.md', 'README-tr.md']
                 self.results = {
                     'structure_consistency': [],
                     'link_validation': [],
