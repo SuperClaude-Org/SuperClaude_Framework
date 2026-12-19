@@ -1,6 +1,7 @@
 """Unit tests for the MCP server registry used by `superclaude mcp`."""
 
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,6 +10,7 @@ from superclaude.cli.install_mcp import (
     MCP_SERVERS,
     _provision_compose_mounts,
     install_airis_gateway,
+    install_mcp_server,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -99,3 +101,46 @@ services:
     @patch("superclaude.cli.install_mcp.check_docker_available", return_value=True)
     def test_install_airis_gateway_dry_run(self, mock_docker):
         assert install_airis_gateway(dry_run=True) is True
+
+
+class TestWindowsNpxWrapper:
+    """npx-based servers must be registered behind `cmd /c` on native Windows.
+
+    Regression test for #390: Claude Code cannot spawn `npx` (a .cmd shim)
+    directly on Windows, so servers registered as plain `npx ...` never start.
+    """
+
+    def _registered_command(self, system, server_key):
+        with (
+            patch("superclaude.cli.install_mcp.platform.system", return_value=system),
+            patch(
+                "superclaude.cli.install_mcp.check_mcp_server_installed",
+                return_value=False,
+            ),
+            patch(
+                "superclaude.cli.install_mcp._run_command",
+                return_value=subprocess.CompletedProcess([], 0, "", ""),
+            ) as run,
+        ):
+            assert install_mcp_server(MCP_SERVERS[server_key]) is True
+        cmd = run.call_args[0][0]
+        return cmd[cmd.index("--") + 1 :]
+
+    def test_npx_server_wrapped_on_windows(self):
+        assert self._registered_command("Windows", "context7") == [
+            "cmd",
+            "/c",
+            "npx",
+            "-y",
+            "@upstash/context7-mcp",
+        ]
+
+    def test_npx_server_unchanged_on_linux(self):
+        assert self._registered_command("Linux", "context7") == [
+            "npx",
+            "-y",
+            "@upstash/context7-mcp",
+        ]
+
+    def test_non_npx_server_unchanged_on_windows(self):
+        assert self._registered_command("Windows", "serena")[0] == "uvx"

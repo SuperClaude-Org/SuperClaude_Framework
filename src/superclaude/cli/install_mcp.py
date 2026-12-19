@@ -689,7 +689,12 @@ def install_mcp_server(
     cmd.append("--")
 
     # Add server command (split into parts)
-    cmd.extend(shlex.split(command))
+    server_cmd = shlex.split(command)
+    # Claude Code can't spawn npx (npx.cmd) directly on native Windows; it
+    # needs the `cmd /c` wrapper or the server never starts (#390).
+    if platform.system() == "Windows" and server_cmd[0] == "npx":
+        server_cmd = ["cmd", "/c"] + server_cmd
+    cmd.extend(server_cmd)
 
     if dry_run:
         click.echo(f"   [DRY RUN] Would run: {' '.join(cmd)}")
