@@ -98,7 +98,11 @@ class ParallelExecutor:
     """
 
     def __init__(self, max_workers: int = 10):
-        if isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1:
+        if (
+            isinstance(max_workers, bool)
+            or not isinstance(max_workers, int)
+            or max_workers < 1
+        ):
             raise ValueError(f"max_workers must be >= 1, got {max_workers!r}")
         self.max_workers = max_workers
 
