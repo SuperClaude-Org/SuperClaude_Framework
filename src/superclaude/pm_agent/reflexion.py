@@ -24,6 +24,7 @@ Process:
 """
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -120,7 +121,7 @@ class ReflexionPattern:
         error_info["timestamp"] = datetime.now().isoformat()
 
         # Append to solutions log (JSONL format)
-        with self.solutions_file.open("a") as f:
+        with self.solutions_file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(error_info) + "\n")
 
         # If this is a significant error with analysis, create mistake doc
@@ -240,7 +241,7 @@ class ReflexionPattern:
             return None
 
         # Read JSONL file and search
-        with self.solutions_file.open("r") as f:
+        with self.solutions_file.open("r", encoding="utf-8") as f:
             for line in f:
                 try:
                     record = json.loads(line)
@@ -301,14 +302,17 @@ class ReflexionPattern:
         Args:
             error_info: Error information with analysis
         """
-        # Generate filename
-        test_name = error_info.get("test_name", "unknown")
+        # Generate sanitized filename (strip path separators and invalid Windows chars like ':')
+        raw_test_name = str(error_info.get("test_name", "unknown"))
+        safe_test_name = (
+            re.sub(r"[^A-Za-z0-9._-]+", "_", raw_test_name).strip("._-") or "unknown"
+        )
         date = datetime.now().strftime("%Y-%m-%d")
-        filename = f"{test_name}-{date}.md"
+        filename = f"{safe_test_name}-{date}.md"
         filepath = self.mistakes_dir / filename
 
         # Create mistake document
-        content = f"""# Mistake Record: {test_name}
+        content = f"""# Mistake Record: {raw_test_name}
 
 **Date**: {date}
 **Error Type**: {error_info.get("error_type", "Unknown")}
@@ -354,7 +358,7 @@ class ReflexionPattern:
 {error_info.get("lesson", "Not documented")}
 """
 
-        filepath.write_text(content)
+        filepath.write_text(content, encoding="utf-8")
 
     def get_statistics(self) -> Dict[str, Any]:
         """
@@ -376,7 +380,7 @@ class ReflexionPattern:
         total = 0
         with_solutions = 0
 
-        with self.solutions_file.open("r") as f:
+        with self.solutions_file.open("r", encoding="utf-8") as f:
             for line in f:
                 try:
                     record = json.loads(line)
