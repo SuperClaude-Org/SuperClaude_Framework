@@ -304,7 +304,9 @@ class ReflexionPattern:
         """
         # Generate sanitized filename (strip path separators and invalid Windows chars like ':')
         raw_test_name = str(error_info.get("test_name", "unknown"))
-        safe_test_name = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_test_name).strip("._-") or "unknown"
+        safe_test_name = (
+            re.sub(r"[^A-Za-z0-9._-]+", "_", raw_test_name).strip("._-") or "unknown"
+        )
         date = datetime.now().strftime("%Y-%m-%d")
         filename = f"{safe_test_name}-{date}.md"
         filepath = self.mistakes_dir / filename
