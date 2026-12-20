@@ -179,3 +179,17 @@ def test_confidence_check_marker_integration(confidence_checker):
 
     confidence = confidence_checker.assess(context)
     assert confidence >= 0.7, "Confidence should be high enough to not skip"
+
+
+def test_confidence_checker_resolves_relative_test_file_paths(tmp_path, monkeypatch):
+    """Relative test_file paths should resolve to the filesystem root when locating docs and project root"""
+    (tmp_path / "README.md").write_text("# Test Repo", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        "[project]\nname='demo'\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+
+    checker = ConfidenceChecker()
+    context = {"test_file": "test_sample.py"}
+    assert checker._has_official_docs(context) is True
+    assert checker._find_project_root(context) == tmp_path.resolve()
