@@ -161,6 +161,18 @@ Specify installation scope:
 superclaude mcp --servers tavily --scope project
 ```
 
+### Remote Streamable HTTP Servers
+
+You can also register keyless public read-only Streamable HTTP MCP servers alongside the local stdio servers managed by `superclaude mcp`. For example, [Health Vietnam MCP](https://github.com/healthvietnam/healthvietnam.com) provides 12 read-only clinical and public-health reference tools (`https://healthvietnam.com/mcp`) backed by 60 deterministic WHO Asia-Pacific calculators and 52 health quizzes:
+
+```bash
+claude mcp add --transport http \
+  --header "User-Agent: superclaude-mcp/1.0" \
+  health-vietnam https://healthvietnam.com/mcp
+```
+
+> Note: Include a descriptive `User-Agent` header for hosted endpoints behind edge WAF filtering, and pass only synthetic or non-identifying test values to public educational MCP endpoints (never send personal health information or credentials).
+
 ## Troubleshooting
 
 ### Server Not Found
