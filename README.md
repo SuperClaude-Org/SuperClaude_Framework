@@ -50,6 +50,9 @@
   <a href="README-ja.md">
     <img src="https://img.shields.io/badge/🇯🇵_日本語-green" alt="日本語">
   </a>
+  <a href="README-ar.md">
+    <img src="https://img.shields.io/badge/العربية-darkgreen" alt="العربية">
+  </a>
 </p>
 
 <p align="center">
