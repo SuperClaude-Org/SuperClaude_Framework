@@ -307,6 +307,7 @@ superclaude mcp
 - **Morphllm-Fast-Apply** → Context-aware code modifications
 - **Chrome DevTools** → Performance analysis
 - **deja-vu** → Search past agent sessions on disk
+- **Claude-Mem** → Persistent cross-session memory with progressive-disclosure search (local SQLite/FTS5)
 
 </td>
 <td width="50%">

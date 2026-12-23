@@ -9,6 +9,7 @@ from superclaude.cli.install_mcp import (
     MCP_SERVERS,
     _provision_compose_mounts,
     install_airis_gateway,
+    install_mcp_server,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -99,3 +100,20 @@ services:
     @patch("superclaude.cli.install_mcp.check_docker_available", return_value=True)
     def test_install_airis_gateway_dry_run(self, mock_docker):
         assert install_airis_gateway(dry_run=True) is True
+
+
+class TestClaudeMemServerRegistry:
+    """The claude-mem registry entry must stay opt-in, pinned, and keyless for local reads."""
+
+    def test_claude_mem_registry_entry(self):
+        assert "claude-mem" in MCP_SERVERS
+        entry = MCP_SERVERS["claude-mem"]
+        assert entry["name"] == "claude-mem"
+        assert entry["transport"] == "stdio"
+        assert entry["command"] == "npx -y claude-mem@17.18.1 mcp"
+        assert entry["required"] is False
+        assert "api_key_env" not in entry
+
+    @patch("superclaude.cli.install_mcp.check_mcp_server_installed", return_value=False)
+    def test_install_claude_mem_dry_run(self, mock_installed):
+        assert install_mcp_server(MCP_SERVERS["claude-mem"], dry_run=True) is True
