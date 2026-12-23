@@ -104,6 +104,13 @@ MCP_SERVERS = {
         "command": "npx -y @vshulcz/deja-vu mcp",
         "required": False,
     },
+    "claude-mem": {
+        "name": "claude-mem",
+        "description": "Persistent cross-session memory with progressive-disclosure search (local SQLite/FTS5, no API key for reads)",
+        "transport": "stdio",
+        "command": "npx -y claude-mem@17.18.1 mcp",
+        "required": False,
+    },
 }
 
 
